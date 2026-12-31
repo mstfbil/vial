@@ -2,36 +2,11 @@
 #include "sim/world.hpp"
 #include "sim/life.hpp"
 #include "render/renderer.hpp"
+#include "input.hpp"
 #include <algorithm>
 #include <numbers>
 #include <random>
-#include <iostream>
-
-void update_camera(raylib::Camera2D& camera)
-{
-    if (raylib::Mouse::IsButtonDown(MOUSE_BUTTON_LEFT))
-    {
-        raylib::Vector2 delta = raylib::Mouse::GetDelta();
-        delta /= camera.zoom;
-        camera.target.x -= delta.x;
-        camera.target.y -= delta.y;
-    }
-
-    float wheel = raylib::Mouse::GetWheelMove();
-    if (wheel != 0.0f)
-    {
-        raylib::Vector2 mouse_pos = raylib::Mouse::GetPosition();
-        raylib::Vector2 mouse_world_before = camera.GetScreenToWorld(mouse_pos);
-        camera.offset = mouse_pos;
-        camera.target = mouse_world_before;
-
-        const float zoom_factor = 1.08f;
-        camera.zoom *= (wheel > 0.0f) ? zoom_factor : (1.0f / zoom_factor);
-        camera.zoom = std::clamp(camera.zoom, 0.005f, 100.0f);
-
-        std::cout << camera.zoom << "\n";
-    }
-}
+#include <cmath>
 
 int main()
 {
@@ -67,11 +42,13 @@ int main()
         world.organisms.push_back(sim::Organism({ x, y }, sim::Genome::random(rng)));
     }
 
+    input::InputHandler input_handler;
     render::Renderer renderer;
 
     while (!window.ShouldClose())
     {
-        update_camera(camera);
+        world.update();
+        input_handler.update(camera, world);
         renderer.draw(world, window, camera);
     }
 
