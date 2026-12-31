@@ -8,12 +8,12 @@
 
 namespace render
 {
-raylib::Vector2 to_rl(sim::Vector2 v)
+raylib::Vector2 toRl(sim::Vector2 v)
 {
     return { v.x, v.y };
 }
 
-raylib::Color to_rl(sim::Vector3 v)
+raylib::Color toRl(sim::Vector3 v)
 {
     return raylib::Color{
         static_cast<unsigned char>(v.x * 255.0f),
@@ -23,7 +23,14 @@ raylib::Color to_rl(sim::Vector3 v)
     };
 }
 
-void draw_scale_bar(RenderSettings s, raylib::Window& window, raylib::Camera2D camera)
+void drawDebugBanner(raylib::Window& window)
+{
+    raylib::Text debug_notice("DEBUG BUILD", 20.0f, raylib::Color::Red());
+    debug_notice.SetSpacing(4.0f);
+    debug_notice.Draw(window.GetWidth() - debug_notice.MeasureEx().x, 0);
+}
+
+void drawScaleBar(RenderSettings s, raylib::Window& window, raylib::Camera2D camera)
 {
     const float bar_width_max = 150.0f;
     const float units_per_world_pixel = 1.0f;
@@ -76,17 +83,17 @@ enum LodLevel
     LOD_NO_SHELL
 };
 
-void draw_organism(RenderSettings s, sim::Organism org, LodLevel lod)
+void drawOrganism(RenderSettings s, sim::Organism org, LodLevel lod)
 {
-    raylib::Vector2 pos = to_rl(org.body.pos);
-    raylib::Color body_color = to_rl(org.phenotype.body_color);
+    raylib::Vector2 pos = toRl(org.body.pos);
+    raylib::Color body_color = toRl(org.phenotype.body_color);
 
     float angle = org.body.angle;
     float radius = org.phenotype.radius;
 
     if (lod < LOD_NO_SHELL)
     {
-        raylib::Color shell_color = to_rl(org.phenotype.shell_color);
+        raylib::Color shell_color = toRl(org.phenotype.shell_color);
         pos.DrawCircle(radius * s.shell_mul, shell_color);
     }
 
@@ -94,7 +101,7 @@ void draw_organism(RenderSettings s, sim::Organism org, LodLevel lod)
 
     if (lod < LOD_NO_EYES)
     {
-        raylib::Color eye_color = to_rl(org.phenotype.eye_color);
+        raylib::Color eye_color = toRl(org.phenotype.eye_color);
         float eye_radius_rel = radius * 0.5;
         float eye_radius = radius * 0.2;
         float eye_angle_offset = std::numbers::pi / 3;
@@ -140,14 +147,18 @@ void Renderer::draw(const sim::World& world, raylib::Window& window, raylib::Cam
         else if (camera.zoom <= 0.05f)
             lod = LOD_NO_SHELL;
 
-        draw_organism(settings, org, lod);
+        drawOrganism(settings, org, lod);
     }
 
     camera.EndMode();
 
-    draw_scale_bar(settings, window, camera);
+    drawScaleBar(settings, window, camera);
 
     window.DrawFPS(settings.ui_margin, settings.ui_margin);
+
+#ifdef DEBUG
+    drawDebugBanner(window);
+#endif
 
     window.EndDrawing();
 }

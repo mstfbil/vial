@@ -13,6 +13,7 @@ DEPS = $(OBJS:.o=.d)
 
 CC ?= clang
 CXX ?= clang++
+TIDY ?= clang-tidy
 LINKER = $(if $(CXX_SRCS),$(CXX),$(CC))
 
 RAYLIB_CFLAGS := $(subst -I,-isystem, $(shell pkg-config --cflags raylib))
@@ -31,6 +32,9 @@ CFLAGS += $(COMMON_FLAGS) $(MODE_FLAGS)
 CXXFLAGS += $(COMMON_FLAGS) $(MODE_FLAGS) -std=c++20
 LDFLAGS += $(RAYLIB_LIBS)
 
+TIDY_CFLAGS   := $(filter-out -MMD -MP,$(CFLAGS)) -include stdlib.h
+TIDY_CXXFLAGS := $(filter-out -MMD -MP,$(CXXFLAGS)) -include cstdlib
+
 TARGET = $(BINDIR)/vial
 
 all: $(TARGET)
@@ -39,9 +43,6 @@ debug:
 	@$(MAKE) MODE=debug all
 
 run: all
-	./$(TARGET)
-
-debug-run: debug
 	./$(TARGET)
 
 $(TARGET): $(OBJS)
@@ -61,4 +62,20 @@ $(BUILDDIR)/%.o: $(SRCDIR)/%.cpp
 clean:
 	rm -rf $(BUILDROOT) $(BINDIR)
 
-.PHONY: all debug run debug-run clean
+lint:
+ifneq ($(strip $(C_SRCS)),)
+	$(TIDY) --config-file=.clang-tidy $(C_SRCS) -- $(TIDY_CFLAGS)
+endif
+ifneq ($(strip $(CXX_SRCS)),)
+	$(TIDY) --config-file=.clang-tidy $(CXX_SRCS) -- $(TIDY_CXXFLAGS)
+endif
+
+lint-fix:
+ifneq ($(strip $(C_SRCS)),)
+	$(TIDY) --config-file=.clang-tidy --fix $(C_SRCS) -- $(TIDY_CFLAGS)
+endif
+ifneq ($(strip $(CXX_SRCS)),)
+	$(TIDY) --config-file=.clang-tidy --fix $(CXX_SRCS) -- $(TIDY_CXXFLAGS)
+endif
+
+.PHONY: all debug run clean lint lint-fix

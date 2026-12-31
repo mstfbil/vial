@@ -28,8 +28,8 @@ public:
     uint32_t hashCell(int x, int y) const;
     int worldToCell(float p) const;
 
-    template <typename T, typename posFn>
-    void build(const std::vector<T>& items, posFn&& get_pos)
+    template <typename T, typename PosFn>
+    void build(const std::vector<T>& items, PosFn&& get_pos)
     {
         std::fill(cell_counts.begin(), cell_counts.end(), 0);
         entries.resize(items.size());
@@ -57,8 +57,8 @@ public:
         }
     }
 
-    template <typename callbackFn>
-    void query(Vector2 pos, callbackFn&& callback) const
+    template <typename CallbackFn>
+    void query(Vector2 pos, CallbackFn&& callback) const
     {
         int x = worldToCell(pos.x);
         int y = worldToCell(pos.y);

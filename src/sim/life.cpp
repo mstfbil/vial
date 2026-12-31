@@ -4,10 +4,10 @@
 
 namespace
 {
-sim::Vector3 shift_hue(sim::Vector3 rgb, float angle)
+sim::Vector3 shiftHue(sim::Vector3 rgb, float angle)
 {
-    const float cosA = std::cos(angle);
-    const float sinA = std::sin(angle);
+    const float cos_a = std::cos(angle);
+    const float sin_a = std::sin(angle);
 
     const float k = 1.0f / std::sqrt(3.0f);
     const float dot = (rgb.x + rgb.y + rgb.z) * k;
@@ -17,7 +17,7 @@ sim::Vector3 shift_hue(sim::Vector3 rgb, float angle)
         k * (rgb.y - rgb.x)
     };
 
-    sim::Vector3 rotated = (rgb * cosA) + (cross * sinA) + (k * dot * (1.0f - cosA));
+    sim::Vector3 rotated = (rgb * cos_a) + (cross * sin_a) + (k * dot * (1.0f - cos_a));
     return {
          std::clamp(rotated.x, 0.0f, 1.0f),
         std::clamp(rotated.y, 0.0f, 1.0f),
@@ -56,7 +56,7 @@ void Organism::updatePhenotype()
 
     phenotype.body_color = base_color * 0.5f + 0.25f;
     phenotype.shell_color = base_color * 0.2f + 0.3f;
-    phenotype.eye_color = shift_hue(base_color, genome.getScaled(GeneId::EYE_HUE_OFFSET)) * 0.2f + 0.6f;
+    phenotype.eye_color = shiftHue(base_color, genome.getScaled(GeneId::EYE_HUE_OFFSET)) * 0.2f + 0.6f;
 
     float base_radius = genome.getScaled(GeneId::SIZE_RATIO);
     phenotype.radius = base_radius;
